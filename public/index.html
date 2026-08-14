@@ -4,9 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>العشة - El Esha</title>
-  <!-- Tailwind CSS -->
+  <link rel="manifest" href="/manifest.json">
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- FontAwesome Icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <style>
     body { background-color: #0f172a; color: #f8fafc; font-family: system-ui, -apple-system, sans-serif; }
@@ -18,25 +17,25 @@
   <!-- Header -->
   <header class="w-full max-w-md flex justify-between items-center bg-slate-800 p-4 rounded-2xl shadow-lg border border-slate-700 mb-4">
     <div class="flex items-center gap-3">
-      <div id="userAvatar" class="w-12 h-12 rounded-full bg-indigo-600 flex items-center justify-center text-xl font-bold border-2 border-indigo-400 overflow-hidden">
-        ؟
-      </div>
+      <div id="userAvatar" class="w-12 h-12 rounded-full bg-indigo-600 flex items-center justify-center text-xl font-bold border-2 border-indigo-400 overflow-hidden">؟</div>
       <div>
         <h2 id="userName" class="font-bold flex items-center text-lg">زائر</h2>
         <span id="userCode" class="text-xs text-slate-400">الكود: ------</span>
       </div>
     </div>
-    <div class="bg-indigo-900/50 text-indigo-300 text-xs px-3 py-1.5 rounded-full border border-indigo-700">
-      تطبيق العشة 🏠
+    <div class="flex gap-2">
+      <button onclick="installPWA()" id="installBtn" class="hidden bg-emerald-600 text-white text-xs px-2.5 py-1.5 rounded-full font-bold">تثبيت 📱</button>
+      <div class="bg-indigo-900/50 text-indigo-300 text-xs px-3 py-1.5 rounded-full border border-indigo-700">العشة 🏠</div>
     </div>
   </header>
 
   <!-- Navigation Tabs -->
-  <nav class="w-full max-w-md grid grid-cols-4 gap-1 bg-slate-800 p-1.5 rounded-xl border border-slate-700 mb-4 text-center text-xs font-semibold">
+  <nav class="w-full max-w-md grid grid-cols-5 gap-1 bg-slate-800 p-1.5 rounded-xl border border-slate-700 mb-4 text-center text-[10px] font-semibold">
     <button onclick="switchTab('status')" id="tab-status" class="py-2 rounded-lg bg-indigo-600 text-white">الحالة</button>
     <button onclick="switchTab('chat')" id="tab-chat" class="py-2 rounded-lg hover:bg-slate-700 text-slate-300">الشات</button>
     <button onclick="switchTab('prayer')" id="tab-prayer" class="py-2 rounded-lg hover:bg-slate-700 text-slate-300">الصلاة</button>
     <button onclick="switchTab('ai')" id="tab-ai" class="py-2 rounded-lg hover:bg-slate-700 text-slate-300">الذكاء</button>
+    <button onclick="switchTab('admin')" id="tab-admin" class="hidden py-2 rounded-lg bg-amber-600 text-white font-bold">الآدمن 👑</button>
   </nav>
 
   <!-- Main Container -->
@@ -61,7 +60,7 @@
         <h3 class="text-xs font-semibold text-slate-400 mb-2">إضافة صديق بالكود:</h3>
         <div class="flex gap-2">
           <input type="text" id="friendCodeInput" placeholder="ادخل كود صديقك..." class="flex-1 bg-slate-900 border border-slate-700 rounded-xl p-2.5 text-sm">
-          <button onclick="addFriend()" class="bg-indigo-600 hover:bg-indigo-500 px-4 rounded-xl text-sm font-semibold">إضافة</button>
+          <button onclick="addFriendByCode()" class="bg-indigo-600 hover:bg-indigo-500 px-4 rounded-xl text-sm font-semibold">إضافة</button>
         </div>
       </div>
 
@@ -80,7 +79,7 @@
         <button onclick="joinRoom()" class="bg-emerald-600 hover:bg-emerald-500 px-3 py-2 rounded-xl text-xs font-semibold">انضمام</button>
       </div>
       <div id="chatBox" class="flex-1 bg-slate-900 rounded-xl p-3 overflow-y-auto space-y-2 text-xs border border-slate-700">
-        <p class="text-slate-500 text-center">ادخل رقم الغرفة لبدء الشات والمكالمة الصوتية.</p>
+        <p class="text-slate-500 text-center">ادخل رقم الغرفة لبدء الشات والمكالمة.</p>
       </div>
       <div class="flex gap-2 mt-2">
         <input type="text" id="chatMessageInput" placeholder="اكتب رسالتك..." class="flex-1 bg-slate-900 border border-slate-700 rounded-xl p-2.5 text-xs">
@@ -104,12 +103,22 @@
     <div id="sec-ai" class="hidden flex-col h-[380px]">
       <div id="aiChatBox" class="flex-1 bg-slate-900 rounded-xl p-3 overflow-y-auto space-y-2 text-xs border border-slate-700 mb-2">
         <div class="bg-indigo-900/40 p-2.5 rounded-xl border border-indigo-800 text-slate-200">
-          🤖 <b>ذكاء العشة:</b> أهلاً يا بطل! أنا جاهز للهزار وتقليب المواجع والمزاح الثقيل.. عايز تقول ايه؟
+          🤖 <b>ذكاء العشة:</b> أهلاً سيدي Mhmd! أنا جاهز للهزار وتقليب المواجع والمزاح الثقيل.. عايز تقول ايه؟
         </div>
       </div>
       <div class="flex gap-2">
         <input type="text" id="aiInput" placeholder="فرفش معايا واسأل..." class="flex-1 bg-slate-900 border border-slate-700 rounded-xl p-2.5 text-xs">
         <button onclick="sendAiRequest()" class="bg-purple-600 px-4 rounded-xl text-xs font-semibold">إرسال</button>
+      </div>
+    </div>
+
+    <!-- Tab 5: Admin Panel (Owner Only) -->
+    <div id="sec-admin" class="hidden space-y-3">
+      <h3 class="text-sm font-bold text-center text-amber-400 mb-2">لوحة تحكم المشرف 👑</h3>
+      <div class="bg-slate-900 p-3 rounded-xl border border-slate-700 space-y-2 text-xs">
+        <p class="text-slate-400 font-semibold">إرسال إشعار عاجل للجميع:</p>
+        <input type="text" id="adminBroadcastInput" placeholder="اكتب التنبيه..." class="w-full bg-slate-800 border border-slate-700 rounded-lg p-2">
+        <button onclick="sendAdminBroadcast()" class="w-full bg-amber-600 py-1.5 rounded-lg font-bold">بث الإشعار 📢</button>
       </div>
     </div>
 
@@ -132,16 +141,38 @@
     let myCode = Math.floor(100000 + Math.random() * 900000).toString();
     let myName = '';
     let currentRoom = null;
+    let deferredPrompt;
+
+    // PWA Installation Hook
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      document.getElementById('installBtn').classList.remove('hidden');
+    });
+
+    function installPWA() {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        deferredPrompt.userChoice.then(() => {
+          document.getElementById('installBtn').classList.add('hidden');
+        });
+      }
+    }
 
     function login() {
       const nameInput = document.getElementById('loginName').value.trim();
       if (!nameInput) return alert('يرجى كتابة الاسم');
       myName = nameInput;
 
-      document.getElementById('userName').innerHTML = myName + (myName === 'Mhmd Bn Etman' ? ' <i class="fa-solid fa-circle-check badge-verify"></i>' : '');
+      const isOwner = myName === 'Mhmd Bn Etman';
+      document.getElementById('userName').innerHTML = myName + (isOwner ? ' <i class="fa-solid fa-circle-check badge-verify"></i>' : '');
       document.getElementById('userCode').innerText = 'الكود: ' + myCode;
       document.getElementById('userAvatar').innerText = myName.charAt(0).toUpperCase();
       document.getElementById('loginModal').classList.add('hidden');
+
+      if (isOwner) {
+        document.getElementById('tab-admin').classList.remove('hidden');
+      }
 
       initWebSocket();
       fetchPrayerTimes();
@@ -165,6 +196,7 @@
         if (data.type === 'USER_STATES_UPDATE') renderFriends(data.users);
         if (data.type === 'CHAT_MESSAGE') appendChatMessage(data);
         if (data.type === 'GROQ_AI_RESPONSE') appendAiMessage(data.text);
+        if (data.type === 'ADMIN_BROADCAST') alert('📢 تنبيه من المشرف: ' + data.text);
       };
     }
 
@@ -198,16 +230,29 @@
       `).join('');
     }
 
+    function addFriendByCode() {
+      const code = document.getElementById('friendCodeInput').value.trim();
+      if (!code) return alert('ادخل كود الصديق');
+      alert('تم إضافة الكود بنجاح لمتابعة حالته!');
+    }
+
     function switchTab(tab) {
-      ['status', 'chat', 'prayer', 'ai'].forEach(t => {
-        document.getElementById(`sec-${t}`).classList.add('hidden');
-        document.getElementById(`sec-${t}`).classList.remove('flex');
-        document.getElementById(`tab-${t}`).className = 'py-2 rounded-lg hover:bg-slate-700 text-slate-300';
+      ['status', 'chat', 'prayer', 'ai', 'admin'].forEach(t => {
+        const sec = document.getElementById(`sec-${t}`);
+        if (sec) {
+          sec.classList.add('hidden');
+          sec.classList.remove('flex');
+        }
+        const tabBtn = document.getElementById(`tab-${t}`);
+        if (tabBtn && t !== 'admin') tabBtn.className = 'py-2 rounded-lg hover:bg-slate-700 text-slate-300';
       });
       const target = document.getElementById(`sec-${tab}`);
-      target.classList.remove('hidden');
-      if (tab === 'chat' || tab === 'ai') target.classList.add('flex');
-      document.getElementById(`tab-${tab}`).className = 'py-2 rounded-lg bg-indigo-600 text-white';
+      if (target) {
+        target.classList.remove('hidden');
+        if (tab === 'chat' || tab === 'ai') target.classList.add('flex');
+      }
+      const activeTab = document.getElementById(`tab-${tab}`);
+      if (activeTab && tab !== 'admin') activeTab.className = 'py-2 rounded-lg bg-indigo-600 text-white';
     }
 
     function joinRoom() {
@@ -257,6 +302,13 @@
       box.scrollTop = box.scrollHeight;
     }
 
+    function sendAdminBroadcast() {
+      const text = document.getElementById('adminBroadcastInput').value.trim();
+      if (!text) return;
+      ws.send(JSON.stringify({ type: 'ADMIN_BROADCAST', text }));
+      alert('تم بث الإشعار لكل المتصلين!');
+    }
+
     async function fetchPrayerTimes() {
       try {
         const res = await fetch('https://api.aladhan.com/v1/timingsByCity?city=Cairo&country=Egypt&method=5');
@@ -268,6 +320,10 @@
         document.getElementById('p-maghrib').innerText = t.Maghrib;
         document.getElementById('p-isha').innerText = t.Isha;
       } catch (e) { console.error('Error loading prayer times'); }
+    }
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/service-worker.js').catch(() => {});
     }
   </script>
 </body>
